@@ -1,0 +1,15 @@
+{
+  "name": "portfolio-database",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Schema, seed data, and setup runner for the portfolio MySQL database",
+  "type": "commonjs",
+  "scripts": {
+    "init": "node initDb.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "mysql2": "^3.11.3"
+  }
+}
