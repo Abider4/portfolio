@@ -1,7 +1,10 @@
 /**
- * Business-logic layer for authentication. Owns hashing/verification.
+ * Business-logic layer for authentication. Owns hashing/verification and
+ * token issuing. There is no public registration: admin accounts are
+ * created through the database tier (initDb.js with ADMIN_EMAIL env).
  */
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const userRepository = require('../repositories/userRepository');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,12 +17,6 @@ class ValidationError extends Error {
     this.name = 'ValidationError';
   }
 }
-class ConflictError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = 'ConflictError';
-  }
-}
 class UnauthorizedError extends Error {
   constructor(message) {
     super(message);
@@ -27,35 +24,12 @@ class UnauthorizedError extends Error {
   }
 }
 
-async function register({ name, email, password }) {
-  if (!name || !email || !password) {
-    throw new ValidationError('Name, email and password are required.');
-  }
-  if (!EMAIL_RE.test(email)) {
-    throw new ValidationError('Invalid email address.');
-  }
-  if (typeof password !== 'string' || password.length < 8) {
-    throw new ValidationError('Password must be at least 8 characters.');
-  }
-
-  const existing = await userRepository.findByEmail(email);
-  if (existing) {
-    throw new ConflictError('An account with this email already exists.');
-  }
-
-  const rounds = parseInt(process.env.BCRYPT_ROUNDS || '10', 10);
-  const passwordHash = await bcrypt.hash(password, rounds);
-
-  return userRepository.create({
-    name: String(name).slice(0, 100),
-    email,
-    passwordHash,
-  });
-}
-
 async function login({ email, password }) {
   if (!email || !password) {
     throw new ValidationError('Email and password are required.');
+  }
+  if (!EMAIL_RE.test(email)) {
+    throw new ValidationError('Invalid email address.');
   }
 
   const user = await userRepository.findByEmail(email);
@@ -66,7 +40,13 @@ async function login({ email, password }) {
     throw new UnauthorizedError('Invalid email or password.');
   }
 
-  return { id: user.id, name: user.name, email: user.email };
+  const token = jwt.sign(
+    { id: user.id, role: user.role },
+    process.env.JWT_SECRET || 'dev-secret-change-me',
+    { expiresIn: '8h' }
+  );
+
+  return { token, user: { id: user.id, name: user.name, email: user.email, role: user.role } };
 }
 
-module.exports = { register, login, ValidationError, ConflictError, UnauthorizedError };
+module.exports = { login, ValidationError, UnauthorizedError };

@@ -4,6 +4,8 @@ const authController = require('../controllers/authController');
 
 const router = express.Router();
 
+// Login only — there is no public registration. Admin accounts are
+// created through the database tier (initDb.js with ADMIN_EMAIL env).
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -12,7 +14,6 @@ const authLimiter = rateLimit({
   message: { message: 'Too many attempts, try again later.' },
 });
 
-router.post('/register', authLimiter, authController.register);
 router.post('/login', authLimiter, authController.login);
 
 module.exports = router;

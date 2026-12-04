@@ -44,8 +44,8 @@ async function main() {
       parseInt(process.env.BCRYPT_ROUNDS || '10', 10)
     );
     await conn.query(
-      `INSERT INTO users (name, email, password_hash)
-       SELECT * FROM (SELECT 'Admin', ?, ?) AS tmp
+      `INSERT INTO users (name, email, password_hash, role)
+       SELECT * FROM (SELECT 'Admin', ?, ?, 'admin') AS tmp
        WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = ?)`,
       [process.env.ADMIN_EMAIL, hash, process.env.ADMIN_EMAIL]
     );

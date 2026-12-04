@@ -6,18 +6,18 @@ const { query } = require('../config/db');
 
 async function findByEmail(email) {
   const rows = await query(
-    'SELECT id, name, email, password_hash FROM users WHERE email = :email',
+    'SELECT id, name, email, password_hash, role FROM users WHERE email = :email',
     { email }
   );
   return rows[0] || null;
 }
 
-async function create({ name, email, passwordHash }) {
-  const result = await query(
-    'INSERT INTO users (name, email, password_hash) VALUES (:name, :email, :hash)',
-    { name, email, hash: passwordHash }
+async function findById(id) {
+  const rows = await query(
+    'SELECT id, name, email, role FROM users WHERE id = :id',
+    { id }
   );
-  return { id: result.insertId, name, email };
+  return rows[0] || null;
 }
 
-module.exports = { findByEmail, create };
+module.exports = { findByEmail, findById };
