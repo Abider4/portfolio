@@ -61,7 +61,7 @@ export default function Navigation({ profile }) {
   return (
     <>
       <aside className="sidebar">
-        <img className="avatar" src="/assets/img/abider.jpeg" alt={profile.name} />
+        <img className="avatar" src="/assets/img/profile.png" alt={profile.name} />
         <div className="id-block">
           <p className="name">{profile.name}</p>
           <p className="role">Software Engineer</p>

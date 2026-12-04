@@ -106,9 +106,11 @@ a:hover { color: var(--accent-strong); }
   width: 96px; height: 96px;
   border-radius: 50%;
   object-fit: cover;
+  object-position: center top;
   border: 2px solid var(--accent-border);
   margin: 0 auto 1rem;
   display: block;
+  /* Image already has dark background — no filter adjustments needed */
 }
 
 .sidebar .id-block { text-align: center; margin-bottom: 1.75rem; }
@@ -238,22 +240,23 @@ a:hover { color: var(--accent-strong); }
 .hero .socials a:hover { color: var(--accent); border-color: var(--accent-border); transform: translateY(-2px); }
 
 .hero .photo-wrap {
-  width: 300px; height: 300px;
+  width: 320px; height: 320px;
   margin-left: auto;
   position: relative;
-  border-radius: 26px;
+  border-radius: 50%;
   overflow: hidden;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
+  border: 2px solid var(--accent-border);
+  box-shadow: 0 0 40px rgba(45, 212, 191, 0.15), var(--shadow);
 }
-.hero .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
-.hero .photo-wrap::after {
-  content: "";
-  position: absolute; inset: 0;
-  border-radius: 26px;
-  border: 1px solid var(--accent-border);
-  outline: 1px solid transparent;
-  pointer-events: none;
+.hero .photo-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+/* No overlay — the image already has a dark tech background that matches the site */
+.hero .photo-wrap::after,
+.hero .photo-wrap::before {
+  display: none;
 }
 
 /* ---------- Buttons ---------- */
@@ -287,10 +290,17 @@ a:hover { color: var(--accent-strong); }
 /* ---------- About ---------- */
 .about-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem; align-items: start; }
 .about-photo { position: relative; }
+.about-photo {
+  position: relative;
+}
 .about-photo img {
   width: 100%; border-radius: var(--radius);
   border: 1px solid var(--border); box-shadow: var(--shadow);
+  display: block;
+  object-position: center top;
 }
+/* No overlay needed — the image already has a matching dark background */
+.about-photo::after { display: none; }
 .fact-list { list-style: none; padding: 0; margin: 1.75rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .fact-list li {
   display: flex; gap: 0.75rem; align-items: flex-start;

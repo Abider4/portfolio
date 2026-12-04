@@ -45,7 +45,7 @@ export default function Hero({ profile }) {
 
           <div style={{ flex: '0 0 auto' }}>
             <div className="photo-wrap">
-              <img src="/assets/img/abider.jpeg" alt="Portrait of Abider Mifta" />
+              <img src="/assets/img/profile.png" alt="Portrait of Abider Mifta" />
             </div>
           </div>
         </div>

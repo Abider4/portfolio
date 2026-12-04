@@ -18,7 +18,7 @@ export default function About({ profile }) {
 
         <div className="about-grid">
           <div className="about-photo reveal">
-            <img src="/assets/img/abider.jpeg" alt="Abider Mifta" loading="lazy" />
+            <img src="/assets/img/profile.png" alt="Abider Mifta" loading="lazy" />
           </div>
 
           <div className="reveal">
