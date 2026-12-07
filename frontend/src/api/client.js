@@ -1,68 +1,49 @@
 /**
- * Central API service layer. Every network call in the app goes through
- * this module so error handling and auth headers stay consistent.
+ * Static-site API layer.
+ *
+ * All project and profile data is served from local JS data files.
+ * The only real network call is the Formspree contact form submission.
+ *
+ * Configure your Formspree endpoint in .env:
+ *   VITE_FORMSPREE_ID=your_formspree_form_id
+ *
+ * Get a free endpoint at https://formspree.io
  */
 
-async function request(path, options = {}) {
-  const token = localStorage.getItem('token');
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-  if (token) headers.Authorization = `Bearer ${token}`;
+const FORMSPREE_ID = import.meta.env.VITE_FORMSPREE_ID || '';
 
-  const res = await fetch(`/api${path}`, { ...options, headers });
-
-  let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    /* non-JSON response */
+/**
+ * Submit the contact form to Formspree.
+ * @param {{ name, email, subject, message }} payload
+ */
+export async function sendContact(payload) {
+  if (!FORMSPREE_ID) {
+    throw new Error(
+      'Contact form is not configured. Set VITE_FORMSPREE_ID in your environment.'
+    );
   }
+
+  const res = await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      name: payload.name,
+      email: payload.email,
+      subject: payload.subject,
+      message: payload.message,
+      // website is the honeypot — Formspree ignores unknown fields
+      _gotcha: payload.website || '',
+    }),
+  });
+
+  const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    const err = new Error((data && data.message) || `Request failed (${res.status})`);
-    err.status = res.status;
-    throw err;
+    throw new Error(
+      (data.errors && data.errors.map((e) => e.message).join(', ')) ||
+        'Message could not be sent. Please try again or email me directly.'
+    );
   }
-  return data;
 }
 
-export const api = {
-  // Public
-  getProfile: () => request('/profile'),
-  getProjects: () => request('/projects'),
-  getProject: (slug) => request(`/projects/${slug}`),
-  sendContact: (payload) =>
-    request('/contact', { method: 'POST', body: JSON.stringify(payload) }),
-  login: (email, password) =>
-    request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
-
-  // Admin
-  adminProjects: () => request('/admin/projects'),
-  adminProject: (id) => request(`/admin/projects/${id}`),
-  createProject: (payload) =>
-    request('/admin/projects', { method: 'POST', body: JSON.stringify(payload) }),
-  updateProject: (id, payload) =>
-    request(`/admin/projects/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
-  deleteProject: (id) => request(`/admin/projects/${id}`, { method: 'DELETE' }),
-  messages: () => request('/contact'),
-  markMessageRead: (id, is_read) =>
-    request(`/contact/${id}/read`, { method: 'PATCH', body: JSON.stringify({ is_read }) }),
-  deleteMessage: (id) => request(`/contact/${id}`, { method: 'DELETE' }),
-  updateProfile: (payload) =>
-    request('/profile', { method: 'PUT', body: JSON.stringify(payload) }),
-  uploadImage: (file) => {
-    const token = localStorage.getItem('token');
-    const form = new FormData();
-    form.append('image', file);
-    return fetch('/api/admin/upload', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-      body: form,
-    }).then(async (res) => {
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Upload failed');
-      return data;
-    });
-  },
-};
-
-export default api;
+export default { sendContact };

@@ -19,7 +19,7 @@ export default function Home({ profile }) {
       <Experience />
       <Projects />
       <Services />
-      <CvBand profile={profile} />
+      <CvBand />
       <Contact profile={profile} />
     </>
   );

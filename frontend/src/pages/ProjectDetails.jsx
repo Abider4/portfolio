@@ -1,44 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import api from '../api/client.js';
+import { getProjectBySlug } from '../data/projects.js';
 import useSeo from '../hooks/useSeo.js';
 
-const STATUS_LABEL = { completed: 'Completed', in_progress: 'In Progress', proposed: 'Proposed' };
+const STATUS_LABEL = {
+  completed: 'Completed',
+  in_progress: 'In Progress',
+  proposed: 'Proposed',
+};
 
 export default function ProjectDetails() {
   const { slug } = useParams();
-  const [state, setState] = useState({ loading: true, project: null, error: null });
+  const project = getProjectBySlug(slug);
 
-  const project = state.project;
   useSeo(
-    project ? project.title : 'Project',
+    project ? project.title : 'Project not found',
     project ? project.short_description : 'Project details'
   );
 
+  // Scroll to top when slug changes.
   useEffect(() => {
-    setState({ loading: true, project: null, error: null });
-    api
-      .getProject(slug)
-      .then((p) => setState({ loading: false, project: p, error: null }))
-      .catch((err) => setState({ loading: false, project: null, error: err }));
+    window.scrollTo(0, 0);
   }, [slug]);
 
-  if (state.loading) {
-    return (
-      <div className="section container-x">
-        <div className="state-box"><i className="bi bi-arrow-repeat"></i>Loading project…</div>
-      </div>
-    );
-  }
-
-  if (state.error || !project) {
+  if (!project) {
     return (
       <div className="section container-x">
         <div className="state-box error">
           <i className="bi bi-exclamation-triangle"></i>
-          {state.error && state.error.status === 404
-            ? 'This project could not be found.'
-            : 'This project is temporarily unavailable.'}
+          This project could not be found.
         </div>
         <p className="mt-3" style={{ textAlign: 'center' }}>
           <Link to="/" className="btn btn-ghost">← Back to portfolio</Link>
@@ -51,7 +41,9 @@ export default function ProjectDetails() {
     <div className="project-detail section">
       <div className="container-x">
         <p className="mt-2">
-          <Link to="/" className="text-muted-x" style={{ fontSize: '0.9rem' }}>← All projects</Link>
+          <Link to="/" className="text-muted-x" style={{ fontSize: '0.9rem' }}>
+            ← All projects
+          </Link>
         </p>
 
         <div className="section-head mt-2">
@@ -59,7 +51,9 @@ export default function ProjectDetails() {
           <h2>{project.title}</h2>
           <p style={{ color: 'var(--muted)', maxWidth: 700 }}>{project.short_description}</p>
           <div className="chip-row mt-2" style={{ gap: '0.5rem' }}>
-            <span className={`badge badge-${project.status}`}>{STATUS_LABEL[project.status]}</span>
+            <span className={`badge badge-${project.status}`}>
+              {STATUS_LABEL[project.status]}
+            </span>
             {(project.technologies || []).map((t) => (
               <span className="chip" key={t}>{t}</span>
             ))}
@@ -67,7 +61,7 @@ export default function ProjectDetails() {
         </div>
 
         {project.image && (
-          <img className="hero-img" src={project.image} alt={project.title} />
+          <img className="hero-img" src={project.image} alt={project.title} loading="lazy" />
         )}
 
         <div className="detail-grid">
@@ -109,7 +103,12 @@ export default function ProjectDetails() {
                 <h3 className="mt-4">Screenshots</h3>
                 <div className="shot-row">
                   {project.screenshots.map((src, i) => (
-                    <img key={i} src={src} alt={`${project.title} screenshot ${i + 1}`} loading="lazy" />
+                    <img
+                      key={i}
+                      src={src}
+                      alt={`${project.title} screenshot ${i + 1}`}
+                      loading="lazy"
+                    />
                   ))}
                 </div>
               </>
@@ -135,12 +134,22 @@ export default function ProjectDetails() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
                 {project.github_url && (
-                  <a className="btn btn-ghost" href={project.github_url} target="_blank" rel="noreferrer">
+                  <a
+                    className="btn btn-ghost"
+                    href={project.github_url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     <i className="bi bi-github"></i> GitHub Repository
                   </a>
                 )}
                 {project.demo_url && (
-                  <a className="btn btn-primary" href={project.demo_url} target="_blank" rel="noreferrer">
+                  <a
+                    className="btn btn-primary"
+                    href={project.demo_url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     <i className="bi bi-box-arrow-up-right"></i> Live Demo
                   </a>
                 )}
