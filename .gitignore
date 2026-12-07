@@ -1,5 +1,4 @@
 node_modules/
 frontend/dist/
-backend/.env
-database/.env
 .env
+frontend/.env
