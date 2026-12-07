@@ -33,8 +33,8 @@ export const PROJECTS = [
       'Contributed to this project as a software development intern at Mesob One Step Center. My work included building frontend dashboard screens, integrating backend REST APIs, implementing leave management functionality, developing employee registration-related features, and writing SQL queries for database interaction. The system was built collaboratively with the development team and is now live and in active use at the organization.',
     github_url: null,
     demo_url: null,
-    image: '/assets/img/projects/mesob-hrms.png',
-    screenshots: ['/assets/img/projects/mesob-hrms.png'],
+    image: '/assets/img/projects/mesob-logo.png',
+    screenshots: ['/assets/img/projects/mesob-logo.png'],
   },
   {
     id: 2,
