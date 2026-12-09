@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /admin
 
-Sitemap: /sitemap.xml
+# Block nothing — this is a public portfolio
+# CSS, JS, images, and fonts must be crawlable for Google to render the page
+
+Sitemap: https://portfolio-alpha-virid-ilntlqejre.vercel.app/sitemap.xml

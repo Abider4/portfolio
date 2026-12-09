@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- Home page (all sections: about, skills, experience, projects, services, contact) -->
+  <url>
+    <loc>https://portfolio-alpha-virid-ilntlqejre.vercel.app/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- Project detail pages -->
+  <url>
+    <loc>https://portfolio-alpha-virid-ilntlqejre.vercel.app/project/hr-management-system</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://portfolio-alpha-virid-ilntlqejre.vercel.app/project/academic-timetabling-system</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://portfolio-alpha-virid-ilntlqejre.vercel.app/project/portfolio-platform</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+</urlset>
