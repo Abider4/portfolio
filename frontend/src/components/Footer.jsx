@@ -1,10 +1,10 @@
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="container-x">
+      <div className="cx">
         <p>
-          © {new Date().getFullYear()} Abider Mifta — Built with React, Express,
-          and MySQL. <span className="heart">♥</span>
+          © {new Date().getFullYear()} <span className="gold">Abider Mifta</span>
+          {' '}— Built with React &amp; Vite, deployed on Vercel.
         </p>
       </div>
     </footer>

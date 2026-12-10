@@ -1,50 +1,45 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
-export const NAV_ITEMS = [
-  { to: '/', label: 'Home', icon: 'bi-house' },
-  { to: '/#about', label: 'About', icon: 'bi-person', hash: 'about' },
-  { to: '/#skills', label: 'Skills', icon: 'bi-lightning', hash: 'skills' },
-  { to: '/#experience', label: 'Experience', icon: 'bi-briefcase', hash: 'experience' },
-  { to: '/#projects', label: 'Projects', icon: 'bi-folder2-open', hash: 'projects' },
-  { to: '/#services', label: 'Services', icon: 'bi-grid', hash: 'services' },
-  { to: '/#contact', label: 'Contact', icon: 'bi-envelope', hash: 'contact' },
+const NAV_ITEMS = [
+  { hash: 'hero',       label: 'Home',       icon: 'bi-house' },
+  { hash: 'about',      label: 'About',      icon: 'bi-person' },
+  { hash: 'skills',     label: 'Skills',     icon: 'bi-lightning-charge' },
+  { hash: 'experience', label: 'Experience', icon: 'bi-briefcase' },
+  { hash: 'projects',   label: 'Projects',   icon: 'bi-folder2-open' },
+  { hash: 'services',   label: 'Services',   icon: 'bi-grid-1x2' },
+  { hash: 'contact',    label: 'Contact',    icon: 'bi-envelope' },
 ];
 
-function useActiveHash() {
-  const [active, setActive] = useState('home');
+function useActiveSection() {
+  const [active, setActive] = useState('hero');
   useEffect(() => {
+    const ids = NAV_ITEMS.map(n => n.hash);
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(e.target.id || 'home');
-        });
-      },
-      { rootMargin: '-45% 0px -50% 0px' }
+      entries => entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); }),
+      { rootMargin: '-40% 0px -55% 0px' }
     );
-    ['hero', 'about', 'skills', 'experience', 'projects', 'services', 'contact'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
+    ids.forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
     return () => observer.disconnect();
   }, []);
   return active;
 }
 
 function NavLinks({ active, onNavigate }) {
+  const scrollTo = (hash) => {
+    if (window.location.pathname === '/') {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+    }
+    onNavigate();
+  };
   return (
     <>
-      {NAV_ITEMS.map((item) => (
+      {NAV_ITEMS.map(item => (
         <Link
-          key={item.label}
-          to={item.to}
-          className={active === (item.hash || 'home') ? 'active' : ''}
-          onClick={() => {
-            if (window.location.pathname === '/' && item.hash) {
-              document.getElementById(item.hash)?.scrollIntoView({ behavior: 'smooth' });
-            }
-            onNavigate();
-          }}
+          key={item.hash}
+          to={`/#${item.hash}`}
+          className={active === item.hash ? 'active' : ''}
+          onClick={() => scrollTo(item.hash)}
         >
           <i className={`bi ${item.icon}`}></i>
           <span>{item.label}</span>
@@ -55,13 +50,30 @@ function NavLinks({ active, onNavigate }) {
 }
 
 export default function Navigation({ profile }) {
-  const active = useActiveHash();
+  const active = useActiveSection();
   const [open, setOpen] = useState(false);
+
+  // Close drawer on outside click
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => {
+      if (!e.target.closest('.mobile-drawer') && !e.target.closest('.tb-btn')) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+
+  const nameParts = profile.name.split(' ');
 
   return (
     <>
+      {/* ── Desktop sidebar ── */}
       <aside className="sidebar">
-        <img className="avatar" src="/assets/img/profile.png" alt={profile.name} />
+        <div className="avatar-wrap">
+          <img className="avatar" src="/assets/img/profile.png" alt={profile.name} />
+        </div>
         <div className="id-block">
           <p className="name">{profile.name}</p>
           <p className="role">Software Engineer</p>
@@ -69,7 +81,7 @@ export default function Navigation({ profile }) {
         <nav>
           <NavLinks active={active} onNavigate={() => {}} />
         </nav>
-        <div className="socials">
+        <div className="s-socials">
           {profile.github_url && (
             <a href={profile.github_url} target="_blank" rel="noreferrer" aria-label="GitHub">
               <i className="bi bi-github"></i>
@@ -86,13 +98,23 @@ export default function Navigation({ profile }) {
         </div>
       </aside>
 
-      <div className="mobile-bar">
-        <span className="name">{profile.name}</span>
-        <button aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      {/* ── Mobile top bar ── */}
+      <div className="topbar">
+        <span className="tb-name">
+          {nameParts[0]} <span>{nameParts.slice(1).join(' ')}</span>
+        </span>
+        <button
+          className="tb-btn"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          onClick={() => setOpen(o => !o)}
+        >
           <i className={`bi ${open ? 'bi-x-lg' : 'bi-list'}`}></i>
         </button>
       </div>
-      <div className="mobile-menu" style={open ? {} : { display: 'none' }}>
+
+      {/* ── Mobile drawer ── */}
+      <div className={`mobile-drawer${open ? ' open' : ''}`} role="navigation">
         <NavLinks active={active} onNavigate={() => setOpen(false)} />
       </div>
     </>
