@@ -52,5 +52,5 @@ Environment variables to set in Vercel dashboard:
 
 | Variable | Value |
 |---|---|
-| `VITE_FORMSPREE_ID` | `xdezovbz` |
+| `VITE_FORMSPREE_ID` | `` |
 | `VITE_CV_AVAILABLE` | `true` (once cv.pdf is added) |
