@@ -10,10 +10,9 @@ import Home from './pages/Home.jsx';
 import ProjectDetails from './pages/ProjectDetails.jsx';
 
 export default function App() {
-  useReveal();
   const location = useLocation();
+  useReveal(location.pathname);
 
-  // Scroll to top on route change, or to a named hash section.
   useEffect(() => {
     if (location.hash) {
       const el = document.getElementById(location.hash.slice(1));
@@ -28,14 +27,14 @@ export default function App() {
   return (
     <div className="app-shell">
       <Navigation profile={DEFAULT_PROFILE} />
-      <div className="content">
+      <main className="main-content">
         <Routes>
           <Route path="/" element={<Home profile={DEFAULT_PROFILE} />} />
           <Route path="/project/:slug" element={<ProjectDetails />} />
           <Route path="*" element={<Home profile={DEFAULT_PROFILE} />} />
         </Routes>
-        <Footer />
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 }

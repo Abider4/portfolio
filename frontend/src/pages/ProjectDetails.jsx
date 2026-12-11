@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getProjectBySlug } from '../data/projects.js';
+import { PROJECTS, getProjectBySlug } from '../data/projects.js';
 import useSeo from '../hooks/useSeo.js';
 
 const STATUS_LABEL = {
@@ -11,107 +11,154 @@ const STATUS_LABEL = {
 
 export default function ProjectDetails() {
   const { slug } = useParams();
-  const project   = getProjectBySlug(slug);
+  const project = getProjectBySlug(slug);
 
-  useSeo(
-    project ? project.title : 'Project not found',
-    project ? project.short_description : 'Project details'
-  );
+  useSeo(project || null);
 
-  useEffect(() => { window.scrollTo(0, 0); }, [slug]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slug]);
 
   if (!project) {
     return (
-      <div className="cx" style={{ padding: '5rem 1.25rem', textAlign: 'center' }}>
+      <div className="cx pd-not-found">
         <div className="state-box error">
-          <i className="bi bi-exclamation-triangle"></i>
-          This project could not be found.
+          <i className="bi bi-exclamation-triangle" aria-hidden="true"></i>
+          <h1>Project not found</h1>
+          <p className="mt-2">This project could not be found.</p>
         </div>
         <p className="mt-3">
-          <Link to="/" className="btn btn-outline">← Back to portfolio</Link>
+          <Link to="/" className="btn btn-outline">
+            <i className="bi bi-arrow-left" aria-hidden="true"></i> Back to Abider Mifta portfolio
+          </Link>
         </p>
       </div>
     );
   }
 
-  return (
-    <div className="project-detail">
-      <div className="cx">
-        {/* Back link */}
-        <p className="mt-2">
-          <Link to="/" className="link-back">
-            <i className="bi bi-arrow-left"></i> All projects
-          </Link>
-        </p>
+  const isLogo = Boolean(project.image && project.image.includes('logo'));
+  const relatedProjects = PROJECTS.filter((p) => p.slug !== project.slug && p.visible !== false);
 
-        {/* Header */}
-        <div className="sh" style={{ marginTop: '1.5rem' }}>
+  return (
+    <article className="project-detail">
+      <div className="cx">
+        <nav className="pd-back" aria-label="Breadcrumb">
+          <Link to="/" className="link-back">
+            <i className="bi bi-house" aria-hidden="true"></i> Home
+          </Link>
+          <span className="pd-sep" aria-hidden="true">/</span>
+          <Link to="/#projects" className="link-back">
+            Projects
+          </Link>
+          <span className="pd-sep" aria-hidden="true">/</span>
+          <span className="pd-current">{project.title}</span>
+        </nav>
+
+        <header className="sh pd-header">
           <p className="kicker">{project.category}</p>
-          <h2>{project.title}</h2>
+          <h1>{project.title}</h1>
           <p>{project.short_description}</p>
-          <div className="chip-row mt-2" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+          <div className="chip-row mt-2">
             <span className={`badge badge-${project.status}`}>
-              {STATUS_LABEL[project.status]}
+              {STATUS_LABEL[project.status] || project.status}
             </span>
-            {(project.technologies || []).map(t => (
-              <span className="chip" key={t}>{t}</span>
+            {(project.technologies || []).map((tech) => (
+              <span className="chip chip-compact" key={tech}>{tech}</span>
             ))}
           </div>
-        </div>
+        </header>
 
-        {/* Hero image */}
         {project.image && (
-          <img className="pd-hero-img" src={project.image} alt={project.title} loading="lazy" />
+          <div className={`pd-hero-frame${isLogo ? ' pd-hero-contain' : ''}`}>
+            <img
+              src={project.image}
+              srcSet={project.imageSrcSet}
+              sizes={project.imageSrcSet ? '(max-width: 768px) 92vw, 720px' : undefined}
+              alt={`${project.title} — ${project.category}`}
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </div>
         )}
 
-        {/* Two-column detail layout */}
         <div className="pd-layout">
-          {/* Main content */}
           <div className="pd-main">
             {project.problem && (
-              <>
-                <h3>Problem</h3>
+              <section className="pd-block">
+                <h2>Problem</h2>
                 <p>{project.problem}</p>
-              </>
+              </section>
             )}
             {(project.objectives || []).length > 0 && (
-              <>
-                <h3>Objectives</h3>
+              <section className="pd-block">
+                <h2>Objectives</h2>
                 <ul>
-                  {project.objectives.map((o, i) => <li key={i}>{o}</li>)}
+                  {project.objectives.map((objective, idx) => (
+                    <li key={idx}>{objective}</li>
+                  ))}
                 </ul>
-              </>
+              </section>
             )}
             {(project.features || []).length > 0 && (
-              <>
-                <h3>Main Features</h3>
+              <section className="pd-block">
+                <h2>Main Features</h2>
                 <ul>
-                  {project.features.map((f, i) => <li key={i}>{f}</li>)}
+                  {project.features.map((feature, idx) => (
+                    <li key={idx}>{feature}</li>
+                  ))}
                 </ul>
-              </>
+              </section>
             )}
             {project.my_contribution && (
-              <>
-                <h3>My Contribution</h3>
+              <section className="pd-block">
+                <h2>My Contribution</h2>
                 <p>{project.my_contribution}</p>
-              </>
+              </section>
             )}
             {(project.screenshots || []).length > 0 && (
-              <>
-                <h3>Screenshots</h3>
+              <section className="pd-block">
+                <h2>Visuals</h2>
                 <div className="shots-grid">
-                  {project.screenshots.map((src, i) => (
-                    <img key={i} src={src} alt={`${project.title} screenshot ${i + 1}`} loading="lazy" />
+                  {project.screenshots.map((src, idx) => (
+                    <img key={idx} src={src} alt={`${project.title} visual ${idx + 1}`} loading="lazy" />
                   ))}
                 </div>
-              </>
+              </section>
+            )}
+
+            {relatedProjects.length > 0 && (
+              <section className="pd-block pd-related" aria-label="Related projects">
+                <h2>More Projects by Abider Mifta</h2>
+                <div className="pd-related-grid">
+                  {relatedProjects.map((rel) => (
+                    <Link to={`/project/${rel.slug}`} className="pd-related-card" key={rel.slug}>
+                      <span className="pc-cat">{rel.category}</span>
+                      <strong>{rel.title}</strong>
+                      <span className="pd-related-cta">
+                        View {rel.title} <i className="bi bi-arrow-right" aria-hidden="true"></i>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+                <p className="mt-3">
+                  <Link to="/#projects" className="link-back">
+                    <i className="bi bi-arrow-left" aria-hidden="true"></i> Return to all projects on Abider Mifta&apos;s homepage
+                  </Link>
+                </p>
+              </section>
             )}
           </div>
 
-          {/* Sidebar */}
           <aside className="pd-side">
             <div className="info-card">
               <dl>
+                <div>
+                  <dt>Author</dt>
+                  <dd>
+                    <Link to="/">Abider Mifta</Link>
+                  </dd>
+                </div>
                 <div>
                   <dt>Category</dt>
                   <dd>{project.category}</dd>
@@ -120,7 +167,7 @@ export default function ProjectDetails() {
                   <dt>Status</dt>
                   <dd>
                     <span className={`badge badge-${project.status}`}>
-                      {STATUS_LABEL[project.status]}
+                      {STATUS_LABEL[project.status] || project.status}
                     </span>
                   </dd>
                 </div>
@@ -132,18 +179,31 @@ export default function ProjectDetails() {
 
               <div className="link-stack">
                 {project.github_url && (
-                  <a className="btn btn-outline btn-sm" href={project.github_url} target="_blank" rel="noreferrer">
-                    <i className="bi bi-github"></i> GitHub Repository
+                  <a
+                    className="btn btn-outline btn-sm"
+                    href={project.github_url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <i className="bi bi-github" aria-hidden="true"></i> GitHub Repository
                   </a>
                 )}
                 {project.demo_url && (
-                  <a className="btn btn-gold btn-sm" href={project.demo_url} target="_blank" rel="noreferrer">
-                    <i className="bi bi-box-arrow-up-right"></i> Live Demo
+                  <a
+                    className="btn btn-gold btn-sm"
+                    href={project.demo_url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <i className="bi bi-box-arrow-up-right" aria-hidden="true"></i> Live Demo
                   </a>
                 )}
+                <Link to="/#contact" className="btn btn-outline btn-sm">
+                  <i className="bi bi-envelope" aria-hidden="true"></i> Contact Abider Mifta
+                </Link>
                 {!project.github_url && !project.demo_url && (
-                  <p style={{ color: 'var(--text-3)', fontSize: '0.82rem' }}>
-                    Repository and demo links will be added when available.
+                  <p className="pd-empty-note">
+                    Repository and demo links will be added when publicly available.
                   </p>
                 )}
               </div>
@@ -151,6 +211,6 @@ export default function ProjectDetails() {
           </aside>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

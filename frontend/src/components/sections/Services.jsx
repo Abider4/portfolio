@@ -1,24 +1,26 @@
 import { SERVICES } from '../../data/profile.js';
+import SectionHeader from '../ui/SectionHeader.jsx';
 
 export default function Services() {
   return (
-    <section id="services" className="section section-alt">
+    <section id="services" className="section">
       <div className="cx">
-        <div className="sh reveal">
-          <p className="kicker">services</p>
-          <h2>What I Can <span>Do</span></h2>
-          <p>Development services I can deliver independently with the stack I use every day.</p>
-        </div>
+        <SectionHeader
+          kicker="capabilities"
+          title="How I Can"
+          accent="Help"
+          subtitle="Core engineering areas I deliver reliably with my full-stack toolkit."
+        />
 
         <div className="svc-grid">
-          {SERVICES.map(s => (
-            <div className="svc-card reveal" key={s.title}>
-              <div className="svc-icon">
-                <i className={`bi ${s.icon}`}></i>
+          {SERVICES.map((service) => (
+            <article className="svc-card reveal" key={service.title}>
+              <div className="icon-box icon-box-lg">
+                <i className={`bi ${service.icon}`} aria-hidden="true"></i>
               </div>
-              <h3>{s.title}</h3>
-              <p>{s.desc}</p>
-            </div>
+              <h3>{service.title}</h3>
+              <p>{service.desc}</p>
+            </article>
           ))}
         </div>
       </div>

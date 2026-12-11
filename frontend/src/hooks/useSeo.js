@@ -1,49 +1,59 @@
 import { useEffect } from 'react';
+import { getHomeSeo, getProjectSeo } from '../data/seo.js';
 
-const BASE_URL = 'https://portfolio-alpha-virid-ilntlqejre.vercel.app';
+function setMetaTag(attrName, attrValue, content) {
+  if (!content) return;
+  let el = document.head.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attrName, attrValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
 
 /**
- * Sets document title, meta description, and canonical URL per page.
- *
- * Usage:
- *   useSeo('HR Management System', 'A completed HRMS built for Mesob...')
- *
- * On the home page pass an empty string as title so the full default
- * title from index.html is preserved.
+ * Keeps document title, meta tags, canonical link, Open Graph / Twitter tags,
+ * and JSON-LD structured data synchronized across client-side route transitions.
  */
-export default function useSeo(title, description) {
+export default function useSeo(project = null) {
   useEffect(() => {
-    // Title
-    document.title = title
-      ? `${title} — Abider Mifta`
-      : 'Abider Mifta — Software Engineer | Full-Stack Web Developer';
+    const seo = project ? getProjectSeo(project) : getHomeSeo();
 
-    // Meta description
-    if (description) {
-      let meta = document.querySelector('meta[name="description"]');
-      if (!meta) {
-        meta = document.createElement('meta');
-        meta.name = 'description';
-        document.head.appendChild(meta);
+    document.title = seo.title;
+    setMetaTag('name', 'description', seo.description);
+
+    let canonical = document.getElementById('canonical-url');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      canonical.id = 'canonical-url';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = seo.canonical;
+
+    setMetaTag('property', 'og:type', seo.ogType);
+    setMetaTag('property', 'og:title', seo.title);
+    setMetaTag('property', 'og:description', seo.description);
+    setMetaTag('property', 'og:url', seo.canonical);
+    setMetaTag('property', 'og:image', seo.image);
+    setMetaTag('property', 'og:image:alt', seo.imageAlt);
+
+    setMetaTag('name', 'twitter:title', seo.title);
+    setMetaTag('name', 'twitter:description', seo.description);
+    setMetaTag('name', 'twitter:image', seo.image);
+
+    let ld = document.getElementById('structured-data');
+    if (seo.schemas && seo.schemas.length > 0) {
+      if (!ld) {
+        ld = document.createElement('script');
+        ld.type = 'application/ld+json';
+        ld.id = 'structured-data';
+        document.head.appendChild(ld);
       }
-      meta.content = description;
+      ld.textContent = JSON.stringify(seo.schemas);
+    } else if (ld) {
+      ld.remove();
     }
-
-    // Canonical URL — update the existing tag in index.html
-    const path = window.location.pathname;
-    const canonical = `${BASE_URL}${path === '/' ? '/' : path}`;
-
-    let link = document.getElementById('canonical-url');
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'canonical';
-      link.id = 'canonical-url';
-      document.head.appendChild(link);
-    }
-    link.href = canonical;
-
-    // OG URL — keep in sync
-    let ogUrl = document.querySelector('meta[property="og:url"]');
-    if (ogUrl) ogUrl.content = canonical;
-  }, [title, description]);
+  }, [project]);
 }

@@ -1,48 +1,48 @@
-import { EXPERIENCE, EDUCATION } from '../../data/profile.js';
-
-function TimelineItem({ meta, role, org, points, tech }) {
-  return (
-    <div className="tl-item">
-      <p className="tl-meta">{meta}</p>
-      <h4>{role}</h4>
-      <p className="tl-org">{org}</p>
-      {points && points.length > 0 && (
-        <ul>
-          {points.map((p, i) => <li key={i}>{p}</li>)}
-        </ul>
-      )}
-      {tech && tech.length > 0 && (
-        <div className="tl-tags">
-          {tech.map(t => <span className="tl-tag" key={t}>{t}</span>)}
-        </div>
-      )}
-    </div>
-  );
-}
+import { EXPERIENCE } from '../../data/profile.js';
+import SectionHeader from '../ui/SectionHeader.jsx';
 
 export default function Experience() {
   return (
     <section id="experience" className="section section-alt">
       <div className="cx">
-        <div className="sh reveal">
-          <p className="kicker">experience</p>
-          <h2>Experience &amp; <span>Education</span></h2>
-          <p>My background represented accurately — an internship, professional work, and ongoing study.</p>
-        </div>
+        <SectionHeader
+          kicker="experience"
+          title="Professional"
+          accent="Experience"
+          subtitle="Real-world internship and development roles delivering production software and client websites."
+        />
 
-        <div className="exp-layout">
-          <div className="reveal">
-            <h3 className="col-label">Professional Experience</h3>
-            <div className="timeline">
-              {EXPERIENCE.map(e => <TimelineItem key={e.org} {...e} />)}
-            </div>
-          </div>
-          <div className="reveal">
-            <h3 className="col-label">Education</h3>
-            <div className="timeline">
-              {EDUCATION.map(e => <TimelineItem key={e.org} {...e} />)}
-            </div>
-          </div>
+        <div className="timeline">
+          {EXPERIENCE.map((item) => (
+            <article className="tl-item reveal" key={item.org}>
+              <div className="tl-marker" aria-hidden="true"></div>
+              <div className="tl-card">
+                <div className="tl-head">
+                  <div>
+                    <p className="tl-meta">{item.meta}</p>
+                    <h3>{item.role}</h3>
+                    <p className="tl-org">{item.org}</p>
+                  </div>
+                </div>
+
+                {item.points && item.points.length > 0 && (
+                  <ul className="tl-list">
+                    {item.points.map((point, idx) => (
+                      <li key={idx}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {item.tech && item.tech.length > 0 && (
+                  <div className="tl-tags">
+                    {item.tech.map((tech) => (
+                      <span className="tl-tag" key={tech}>{tech}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

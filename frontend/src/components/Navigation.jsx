@@ -1,122 +1,164 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 const NAV_ITEMS = [
-  { hash: 'hero',       label: 'Home',       icon: 'bi-house' },
-  { hash: 'about',      label: 'About',      icon: 'bi-person' },
-  { hash: 'skills',     label: 'Skills',     icon: 'bi-lightning-charge' },
-  { hash: 'experience', label: 'Experience', icon: 'bi-briefcase' },
-  { hash: 'projects',   label: 'Projects',   icon: 'bi-folder2-open' },
-  { hash: 'services',   label: 'Services',   icon: 'bi-grid-1x2' },
-  { hash: 'contact',    label: 'Contact',    icon: 'bi-envelope' },
+  { hash: 'about',      label: 'About' },
+  { hash: 'skills',     label: 'Skills' },
+  { hash: 'experience', label: 'Experience' },
+  { hash: 'projects',   label: 'Projects' },
+  { hash: 'education',  label: 'Education' },
+  { hash: 'contact',    label: 'Contact' },
 ];
 
-function useActiveSection() {
+const OBSERVED_IDS = ['hero', ...NAV_ITEMS.map((item) => item.hash)];
+
+function useActiveSection(pathname) {
   const [active, setActive] = useState('hero');
+
   useEffect(() => {
-    const ids = NAV_ITEMS.map(n => n.hash);
+    if (pathname !== '/') {
+      setActive('');
+      return;
+    }
+
     const observer = new IntersectionObserver(
-      entries => entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); }),
-      { rootMargin: '-40% 0px -55% 0px' }
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: '-35% 0px -55% 0px' }
     );
-    ids.forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
+
+    OBSERVED_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
+
   return active;
 }
 
-function NavLinks({ active, onNavigate }) {
-  const scrollTo = (hash) => {
-    if (window.location.pathname === '/') {
-      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
-    }
-    onNavigate();
-  };
-  return (
-    <>
-      {NAV_ITEMS.map(item => (
-        <Link
-          key={item.hash}
-          to={`/#${item.hash}`}
-          className={active === item.hash ? 'active' : ''}
-          onClick={() => scrollTo(item.hash)}
-        >
-          <i className={`bi ${item.icon}`}></i>
-          <span>{item.label}</span>
-        </Link>
-      ))}
-    </>
-  );
-}
-
 export default function Navigation({ profile }) {
-  const active = useActiveSection();
+  const { pathname } = useLocation();
+  const active = useActiveSection(pathname);
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  // Close drawer on outside click
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
-    const close = (e) => {
-      if (!e.target.closest('.mobile-drawer') && !e.target.closest('.tb-btn')) {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    const onOutsideClick = (e) => {
+      if (!e.target.closest('.mobile-drawer') && !e.target.closest('.nav-toggle')) {
         setOpen(false);
       }
     };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onOutsideClick);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onOutsideClick);
+    };
   }, [open]);
 
-  const nameParts = profile.name.split(' ');
+  const handleNavClick = (hash) => {
+    if (pathname === '/') {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+    }
+    setOpen(false);
+  };
 
   return (
-    <>
-      {/* ── Desktop sidebar ── */}
-      <aside className="sidebar">
-        <div className="avatar-wrap">
-          <img className="avatar" src="/assets/img/profile.png" alt={profile.name} />
-        </div>
-        <div className="id-block">
-          <p className="name">{profile.name}</p>
-          <p className="role">Software Engineer</p>
-        </div>
-        <nav>
-          <NavLinks active={active} onNavigate={() => {}} />
-        </nav>
-        <div className="s-socials">
-          {profile.github_url && (
-            <a href={profile.github_url} target="_blank" rel="noreferrer" aria-label="GitHub">
-              <i className="bi bi-github"></i>
-            </a>
-          )}
-          {profile.linkedin_url && (
-            <a href={profile.linkedin_url} target="_blank" rel="noreferrer" aria-label="LinkedIn">
-              <i className="bi bi-linkedin"></i>
-            </a>
-          )}
-          <a href={`mailto:${profile.email}`} aria-label="Email">
-            <i className="bi bi-envelope"></i>
-          </a>
-        </div>
-      </aside>
-
-      {/* ── Mobile top bar ── */}
-      <div className="topbar">
-        <span className="tb-name">
-          {nameParts[0]} <span>{nameParts.slice(1).join(' ')}</span>
-        </span>
-        <button
-          className="tb-btn"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          onClick={() => setOpen(o => !o)}
+    <header className={`navbar-wrap${scrolled ? ' scrolled' : ''}`}>
+      <div className="cx navbar-inner">
+        <Link
+          to="/#hero"
+          className="brand"
+          onClick={() => handleNavClick('hero')}
+          aria-label={`${profile.name} — Home`}
         >
-          <i className={`bi ${open ? 'bi-x-lg' : 'bi-list'}`}></i>
-        </button>
+          <span className="brand-mark" aria-hidden="true">AM</span>
+          <span className="brand-text">
+            <span className="brand-name">{profile.name}</span>
+            <span className="brand-role">Software Engineer</span>
+          </span>
+        </Link>
+
+        <nav className="nav-links" aria-label="Primary navigation">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.hash}
+              to={`/#${item.hash}`}
+              className={active === item.hash ? 'active' : ''}
+              onClick={() => handleNavClick(item.hash)}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="nav-actions">
+          {profile.github_url && (
+            <a
+              href={profile.github_url}
+              target="_blank"
+              rel="noreferrer"
+              className="nav-icon-btn"
+              aria-label="GitHub profile"
+            >
+              <i className="bi bi-github" aria-hidden="true"></i>
+            </a>
+          )}
+          <Link
+            to="/#contact"
+            className="btn btn-gold btn-sm nav-cta"
+            onClick={() => handleNavClick('contact')}
+          >
+            Let&apos;s Talk
+          </Link>
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={open}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => setOpen((prev) => !prev)}
+          >
+            <i className={`bi ${open ? 'bi-x-lg' : 'bi-list'}`} aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
 
-      {/* ── Mobile drawer ── */}
-      <div className={`mobile-drawer${open ? ' open' : ''}`} role="navigation">
-        <NavLinks active={active} onNavigate={() => setOpen(false)} />
-      </div>
-    </>
+      <nav
+        id="mobile-nav-drawer"
+        className={`mobile-drawer${open ? ' open' : ''}`}
+        aria-label="Mobile navigation"
+      >
+        <div className="cx mobile-drawer-inner">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.hash}
+              to={`/#${item.hash}`}
+              className={active === item.hash ? 'active' : ''}
+              onClick={() => handleNavClick(item.hash)}
+            >
+              <span>{item.label}</span>
+              <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </Link>
+          ))}
+        </div>
+      </nav>
+    </header>
   );
 }

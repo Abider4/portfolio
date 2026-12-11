@@ -1,4 +1,5 @@
 import { SKILLS } from '../../data/profile.js';
+import SectionHeader from '../ui/SectionHeader.jsx';
 
 const SKILL_ICONS = {
   HTML5: 'bi-filetype-html',
@@ -27,30 +28,31 @@ export default function Skills() {
   return (
     <section id="skills" className="section">
       <div className="cx">
-        <div className="sh reveal">
-          <p className="kicker">skills</p>
-          <h2>Technical <span>Skills</span></h2>
-          <p>Technologies I work with, organized by area.</p>
-        </div>
+        <SectionHeader
+          kicker="skills"
+          title="Technical"
+          accent="Skills"
+          subtitle="Technologies and tools I use to design, build, and ship software systems."
+        />
 
         <div className="skills-grid">
-          {SKILLS.map(group => (
-            <div className="skill-card reveal" key={group.group}>
+          {SKILLS.map((group) => (
+            <article className="skill-card reveal" key={group.group}>
               <div className="skill-card-head">
-                <span className="skill-icon-wrap" aria-hidden="true">
+                <span className="icon-box" aria-hidden="true">
                   <i className={`bi ${group.icon}`}></i>
                 </span>
                 <h3>{group.group}</h3>
               </div>
               <div className="chip-row">
-                {group.items.map(item => (
+                {group.items.map((item) => (
                   <span className="chip" key={item}>
                     <i className={`bi ${SKILL_ICONS[item] || 'bi-code-slash'}`} aria-hidden="true"></i>
                     <span>{item}</span>
                   </span>
                 ))}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>

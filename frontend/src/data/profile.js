@@ -19,12 +19,12 @@ export const DEFAULT_PROFILE = {
 
 export const SKILLS = [
   {
-    group: 'Frontend',
+    group: 'Frontend Development',
     icon: 'bi-layout-text-window-reverse',
     items: ['HTML5', 'CSS3', 'JavaScript', 'React.js', 'Bootstrap'],
   },
   {
-    group: 'Backend',
+    group: 'Backend Development',
     icon: 'bi-hdd-network',
     items: ['Node.js', 'Express.js', 'REST API Development', 'Backend Architecture'],
   },
@@ -39,7 +39,7 @@ export const SKILLS = [
     items: ['MySQL', 'SQL', 'Relational Database Design'],
   },
   {
-    group: 'Tools & Development',
+    group: 'Tools & Technologies',
     icon: 'bi-tools',
     items: ['Git', 'GitHub', 'VS Code', 'Postman', 'Docker'],
   },
@@ -76,15 +76,23 @@ export const EXPERIENCE = [
 export const EDUCATION = [
   {
     meta: 'DEGREE IN PROGRESS',
-    role: 'Software Engineering',
+    role: 'B.Sc. in Software Engineering',
     org: 'Haramaya University',
-    points: [],
+    icon: 'bi-mortarboard',
+    points: [
+      'Studying core software engineering principles, algorithms, data structures, and relational database design.',
+      'Applying software design and web engineering concepts to academic and real-world system projects.',
+    ],
   },
   {
     meta: 'TRAINING',
-    role: 'Website Development',
+    role: 'Full-Stack Website Development',
     org: 'Evangadi Tech',
-    points: [],
+    icon: 'bi-code-square',
+    points: [
+      'Completed practical full-stack web development training focused on modern frontend interfaces and backend APIs.',
+      'Built hands-on applications using HTML, CSS, JavaScript, React, Node.js, and SQL databases.',
+    ],
   },
 ];
 

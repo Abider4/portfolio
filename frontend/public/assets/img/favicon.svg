@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Abider Mifta monogram">
+  <rect width="64" height="64" rx="12" fill="#0B0B0B" />
+  <rect x="3" y="3" width="58" height="58" rx="9" fill="none" stroke="#C5A253" stroke-opacity="0.45" stroke-width="2" />
+  <text x="32" y="41" text-anchor="middle" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#E5C989" letter-spacing="1">AM</text>
+</svg>
