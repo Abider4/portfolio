@@ -35,8 +35,8 @@ export const PROJECTS = [
       'Designed and built the entire frontend from scratch: layout, component architecture, bilingual (English/Amharic) content system, portfolio gallery with lightbox, booking inquiry integration, and Vercel deployment.',
     github_url: 'https://github.com/Abider4/bethel',
     demo_url: 'https://bethel-sigma.vercel.app/',
-    image: '/assets/img/projects/bethel.jpg',
-    screenshots: ['/assets/img/projects/bethel.jpg'],
+    image: 'https://bethel-sigma.vercel.app/images/hero-editorial.jpg',
+    screenshots: ['https://bethel-sigma.vercel.app/images/hero-editorial.jpg'],
   },
   {
     id: 1,
