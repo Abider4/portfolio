@@ -5,6 +5,40 @@
  */
 export const PROJECTS = [
   {
+    id: 4,
+    slug: 'bethel-makeup-artist',
+    title: 'Bethel — Makeup Artist Portfolio',
+    category: 'Frontend Web Application',
+    status: 'completed',
+    short_description:
+      'A professional portfolio and booking website for Betelhem, a makeup artist based in Ethiopia. Showcases services, portfolio looks, and lets clients send booking inquiries — live on Vercel.',
+    problem:
+      'Betelhem needed a professional online presence to showcase her makeup work, list her services, and let potential clients reach her easily — without a backend or ongoing hosting costs.',
+    objectives: [
+      'Present services and portfolio looks in an elegant, image-first layout',
+      'Allow clients to submit booking inquiries via WhatsApp or email',
+      'Support both English and Amharic to reach a local audience',
+      'Deploy as a fully static site with zero ongoing infrastructure costs',
+    ],
+    features: [
+      'Hero section with calls to action',
+      'Services section: bridal, engagement, event, photoshoot, natural, special-occasion',
+      'Portfolio gallery with category filters and image lightbox',
+      'Testimonials section',
+      'Booking inquiry form (WhatsApp / email integration)',
+      'English ↔ Amharic language switch with saved preference',
+      'Scroll-reveal animations',
+      'Fully responsive mobile navigation',
+    ],
+    technologies: ['React 19', 'Vite 6', 'JavaScript', 'CSS3', 'Lucide React'],
+    my_contribution:
+      'Designed and built the entire frontend from scratch: layout, component architecture, bilingual (English/Amharic) content system, portfolio gallery with lightbox, booking inquiry integration, and Vercel deployment.',
+    github_url: 'https://github.com/Abider4/bethel',
+    demo_url: 'https://bethel-sigma.vercel.app/',
+    image: '/assets/img/projects/bethel.jpg',
+    screenshots: ['/assets/img/projects/bethel.jpg'],
+  },
+  {
     id: 1,
     slug: 'hr-management-system',
     title: 'HR Management System (HRMS)',
