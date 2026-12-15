@@ -5,6 +5,45 @@
  */
 export const PROJECTS = [
   {
+    id: 5,
+    slug: 'abdi-architectural-portfolio',
+    title: 'Abdi — Architectural Portfolio',
+    category: 'Editorial Portfolio Website',
+    status: 'completed',
+    short_description:
+      'A minimalist, editorial-style static architecture portfolio showcasing Abdi\'s spatial philosophy, design capabilities, and architectural project studies with refined typography and photography-led layouts.',
+    problem:
+      'Abdi needed a professional online presence that felt like an architectural publication — not a generic developer template — while remaining fully static, fast, and easy to update without touching UI code.',
+    objectives: [
+      'Achieve an editorial, publication-inspired aesthetic suited to architecture',
+      'Keep all content in a single data file so projects can be added without editing components',
+      'Deploy as a zero-backend static site with no ongoing infrastructure costs',
+      'Support filterable project categories and an interactive project detail modal',
+    ],
+    features: [
+      'Category filtering: Residential, Commercial, Interior Design, Institutional, Conceptual',
+      'Interactive project detail modal with multi-image gallery and specification table',
+      'Scroll-reveal animations via custom IntersectionObserver hook',
+      'Responsive mobile drawer navigation with scroll-aware sticky header',
+      'One-click email clipboard copy with live confirmation',
+      'Open Graph and Twitter Card SEO metadata',
+      'Custom SVG architectural monogram favicon',
+      'Zero external UI libraries — entirely custom CSS design system',
+    ],
+    technologies: ['React 19', 'Vite', 'JavaScript', 'CSS3', 'Google Fonts', 'Vercel'],
+    my_contribution:
+      'Solo project. Defined the architectural domain direction, visual aesthetic, branding, section architecture, and static-only requirements. Configured GitHub integration and Vercel deployment. Built the full component structure, custom CSS design system, and centralized data schema (portfolioData.js) so all content can be updated without touching UI code.',
+    github_url: 'https://github.com/Abider2/Abdis-Portfolio',
+    demo_url: 'https://abdisportfolio.vercel.app/',
+    image: 'https://abdisportfolio.vercel.app/images/hero-pavilion.jpg',
+    screenshots: [
+      'https://abdisportfolio.vercel.app/images/hero-pavilion.jpg',
+      'https://abdisportfolio.vercel.app/images/project-courtyard-house.jpg',
+      'https://abdisportfolio.vercel.app/images/project-gallery-commercial.jpg',
+      'https://abdisportfolio.vercel.app/images/about-studio.jpg',
+    ],
+  },
+  {
     id: 4,
     slug: 'bethel-makeup-artist',
     title: 'Bethel — Makeup Artist Portfolio',
