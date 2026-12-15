@@ -70,15 +70,39 @@ export default function ProjectDetails() {
 
         {project.image && (
           <div className={`pd-hero-frame${isLogo ? ' pd-hero-contain' : ''}`}>
-            <img
-              src={project.image}
-              srcSet={project.imageSrcSet}
-              sizes={project.imageSrcSet ? '(max-width: 768px) 92vw, 720px' : undefined}
-              alt={`${project.title} — ${project.category}`}
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-            />
+            {project.demo_url ? (
+              <a
+                href={project.demo_url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Visit live site: ${project.title}`}
+                style={{ display: 'block' }}
+              >
+                <img
+                  src={project.image}
+                  srcSet={project.imageSrcSet}
+                  sizes={project.imageSrcSet ? '(max-width: 768px) 92vw, 720px' : undefined}
+                  alt={`${project.title} — ${project.category}`}
+                  loading="eager"
+                  decoding="async"
+                  fetchpriority="high"
+                  style={{ cursor: 'pointer' }}
+                />
+                <span className="pd-img-overlay">
+                  <i className="bi bi-box-arrow-up-right"></i> Visit Live Site
+                </span>
+              </a>
+            ) : (
+              <img
+                src={project.image}
+                srcSet={project.imageSrcSet}
+                sizes={project.imageSrcSet ? '(max-width: 768px) 92vw, 720px' : undefined}
+                alt={`${project.title} — ${project.category}`}
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+            )}
           </div>
         )}
 

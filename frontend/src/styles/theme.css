@@ -1956,3 +1956,31 @@ a.ci-val:hover {
     display: none;
   }
 }
+
+/* ── Project hero image — clickable overlay ───────────────── */
+.pd-hero-frame {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+.pd-img-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to top, rgba(11,11,11,0.85) 0%, transparent 100%);
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 1.25rem 1.5rem 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.25s;
+  border-radius: 0 0 var(--radius) var(--radius);
+  pointer-events: none;
+}
+.pd-hero-frame a:hover .pd-img-overlay { opacity: 1; }
+.pd-hero-frame a:hover img { opacity: 0.9; }
+.pd-hero-frame img { transition: opacity 0.25s; }
